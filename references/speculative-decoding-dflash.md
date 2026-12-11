@@ -158,8 +158,20 @@ systemd-run --user --unit=nanbeige-spec --collect \
 **但数值转述会错**：让它报 7006652 的末四位，答「652」（实际 6652），还额外编一段说明解释。
 结论：**流程决策可放手，数值/状态判断必须外部代码校验，不接受它的自我汇报。**
 
-## 八、启动器
+## 八、启动器与复现脚本
 
-固化脚本在 `~/bin/nanbeige`（up / down / status / bench 四个子命令）。
+固化脚本在 `~/bin/nanbeige`（up / down / status / bench 四个子命令），技能内副本 `scripts/nanbeige-launcher.sh`。
 写新启动器时照这个骨架：`systemd-run --user --unit=X --collect` 起服务 → 循环 curl `/health`
 等 `ok`（约 20–25 s）→ 打印访问地址；stop 时连带 `reset-failed`。
+
+本节的四个数都能用技能自带脚本复现，换模型时直接跑一遍做横向对比：
+
+| 脚本 | 出什么数 |
+|---|---|
+| `scripts/spec-bench-by-content.py` | 按内容类型（JSON/数学/代码/英文/闲聊）分别测 decode t/s 与接受率，就是第六节那张表的来源 |
+| `scripts/agent-tool-probe.py` | 工具调用：schema 合法性、参数正确性、该调不该调、多轮闭环 |
+| `scripts/agent-loop-probe.py` | 真实 agent 循环：多步任务能否自己走完、工具报错后能否改路 |
+| `scripts/probe-agent-capability.py` | 十项分关总测（tools / closedloop / analysis），判「能不能当执行端」 |
+
+跑之前先 `unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY` 并 `export no_proxy="127.0.0.1,localhost"`，
+否则本机 18099 会被 7890 代理劫走。
