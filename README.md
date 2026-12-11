@@ -186,6 +186,14 @@ systemd-run --user --scope -p MemoryHigh=6.5G -p MemoryMax=7G \
 | [`scripts/nanbeige-launcher.sh`](scripts/nanbeige-launcher.sh) | 上述 46 t/s 配置的一键启动器（up/down/status/bench），用 `systemd-run --user --collect` 绕开 Hermes cgroup 限制 |
 | [`scripts/probe-agent-capability.py`](scripts/probe-agent-capability.py) | 十项分关的 agent 能力总测（tools / closedloop / analysis 三类） |
 
+## 实验存档
+
+不是调优结论，是针对具体能力边界的实测样本，换模型时可以直接对比。
+
+| 实验 | 一句话结论 |
+|---|---|
+| [`experiments/pelican-benchmark`](experiments/pelican-benchmark/) | 3B 画 SVG 时**越加约束画得越差**：原题直接跑 50.91 t/s 出最佳图，清单式/给死坐标反而崩坏，先写 plan 的版本连 SVG 都没输出 |
+
 ## 测试平台
 
 | 项 | 值 |

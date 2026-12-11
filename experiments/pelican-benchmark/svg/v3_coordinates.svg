@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <!-- Gradients / simple fills -->
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7d9a0"/>
+      <stop offset="100%" stop-color="#e0a86a"/>
+    </linearGradient>
+    <linearGradient id="beakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb74d"/>
+      <stop offset="100%" stop-color="#f57f17"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ===== Wheels & Frame (back layer) ===== -->
+  <!-- Rear wheel -->
+  <circle cx="250" cy="440" r="70" fill="none" stroke="#2b2b2b" stroke-width="7"/>
+  <circle cx="250" cy="440" r="70" fill="none" stroke="#8a8a8a" stroke-width="2"/>
+  <circle cx="250" cy="440" r="70" fill="none" stroke="#c9c9c9" stroke-width="1"/>
+  <!-- Front wheel -->
+  <circle cx="560" cy="440" r="70" fill="none" stroke="#2b2b2b" stroke-width="7"/>
+  <circle cx="560" cy="440" r="70" fill="none" stroke="#8a8a8a" stroke-width="2"/>
+  <circle cx="560" cy="440" r="70" fill="none" stroke="#c9c9c9" stroke-width="1"/>
+
+  <!-- Chainstay & chain -->
+  <line x1="400" y1="440" x2="250" y2="440" stroke="#333333" stroke-width="4"/>
+  <line x1="400" y1="440" x2="250" y2="440" stroke="#666666" stroke-width="1.5"/>
+
+  <!-- Frame tubes -->
+  <!-- Seat tube: saddle -> BB -->
+  <line x1="330" y1="300" x2="400" y2="440" stroke="#2b7a8c" stroke-width="8" stroke-linecap="round"/>
+  <!-- Down tube: head -> BB -->
+  <line x1="540" y1="320" x2="400" y2="440" stroke="#2b7a8c" stroke-width="8" stroke-linecap="round"/>
+  <!-- Top tube: saddle -> head -->
+  <line x1="330" y1="300" x2="540" y2="320" stroke="#2b7a8c" stroke-width="8" stroke-linecap="round"/>
+  <!-- Chainstay BB -> rear hub (already drawn) -->
+  <!-- Fork: head -> front wheel -->
+  <line x1="540" y1="320" x2="560" y2="440" stroke="#2b7a8c" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- ===== Pelican Body & Details ===== -->
+  <!-- Body ellipse resting on saddle -->
+  <ellipse cx="370" cy="270" rx="80" ry="55" fill="url(#bodyGrad)" stroke="#c98a3c" stroke-width="3"/>
+
+  <!-- Neck rising up-right to head -->
+  <path d="M420 240 C 450 220, 465 195, 480 180" fill="none" stroke="#e0a86a" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="480" cy="180" r="26" fill="#f0c084" stroke="#c98a3c" stroke-width="3"/>
+
+  <!-- Beak extending right from head -->
+  <path d="M495 185 C 530 188, 560 195, 570 200 C 555 208, 530 205, 505 200 Z" fill="url(#beakGrad)" stroke="#d96f0a" stroke-width="2"/>
+  <!-- Beak inner highlight -->
+  <path d="M500 190 C 530 194, 552 198, 566 202" fill="none" stroke="#ffd1a8" stroke-width="2"/>
+
+  <!-- Eye -->
+  <circle cx="486" cy="176" r="4" fill="#2b2b2b"/>
+
+  <!-- Wing path going forward-down to grip handlebar -->
+  <path d="M350 250 C 400 260, 470 285, 540 290 C 520 300, 470 300, 420 285 C 380 275, 340 265, 350 250 Z"
+        fill="#e8b879" stroke="#c98a3c" stroke-width="3"/>
+  <!-- Wing tip gripping handlebar -->
+  <circle cx="540" cy="290" r="7" fill="#2b7a8c" stroke="#1f5a6b" stroke-width="2"/>
+
+  <!-- ===== Legs ===== -->
+  <!-- Leg 1: hip -> knee -> foot on pedal -->
+  <line x1="370" y1="325" x2="395" y2="380" stroke="#d95f5f" stroke-width="7" stroke-linecap="round"/>
+  <line x1="395" y1="380" x2="400" y2="440" stroke="#d95f5f" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="400" cy="440" rx="14" ry="8" fill="#d95f5f" stroke="#a84040" stroke-width="2"/>
+
+  <!-- Leg 2: hip -> knee -> foot on pedal -->
+  <line x1="350" y1="325" x2="360" y2="385" stroke="#d95f5f" stroke-width="7" stroke-linecap="round"/>
+  <line x1="360" y1="385" x2="385" y2="448" stroke="#d95f5f" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="385" cy="448" rx="14" ry="8" fill="#d95f5f" stroke="#a84040" stroke-width="2"/>
+
+  <!-- ===== Saddle ===== -->
+  <ellipse cx="330" cy="300" rx="42" ry="14" fill="#3a3a3a" stroke="#222222" stroke-width="3"/>
+  <ellipse cx="330" cy="296" rx="30" ry="7" fill="#555555"/>
+
+  <!-- ===== Handlebar ===== -->
+  <line x1="540" y1="290" x2="575" y2="275" stroke="#2b7a8c" stroke-width="6" stroke-linecap="round"/>
+  <line x1="540" y1="290" x2="520" y2="290" stroke="#2b7a8c" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="540" cy="290" r="10" fill="#2b7a8c" stroke="#1f5a6b" stroke-width="2"/>
+
+  <!-- Small decorative accents (clean flat vector feel) -->
+  <circle cx="250" cy="440" r="4" fill="#ffd1a8"/>
+  <circle cx="560" cy="440" r="4" fill="#ffd1a8"/>
+</svg>
