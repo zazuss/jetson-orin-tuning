@@ -1,0 +1,27 @@
+[Unit]
+Description=Qwen3.5-2B Vision llama-server (OpenAI-compatible, vision enabled)
+After=network.target
+
+[Service]
+Type=simple
+User=orin
+Group=orin
+WorkingDirectory=/home/orin/models
+# 已验证可用组合：Q4_K_M 主权重 + bjivanovich BF16-mmproj（671MB）可直接配对。
+# --reasoning off 必须在服务端：缺它则 content 恒空、全部输出落进 reasoning_content。
+# -c 8192 够一张缩到 1000px 的图（约 700 image token）+ 对话；A4 原图会吃满上下文。
+# --cache-type-k/v q4_0 压 KV；UMA 上不省带宽但省内存。
+ExecStart=/home/orin/llama-cpp-v1/build/bin/llama-server \
+  -m /home/orin/models/Qwen3.5-2B-Q4_K_M.gguf \
+  --mmproj /home/orin/models/Qwen3.5-2B-BF16-mmproj.gguf \
+  --host 127.0.0.1 --port 18082 \
+  -ngl 99 -c 8192 \
+  --reasoning off \
+  --cache-type-k q4_0 --cache-type-v q4_0
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/var/log/qwen-vision.log
+StandardError=append:/var/log/qwen-vision.log
+
+[Install]
+WantedBy=multi-user.target

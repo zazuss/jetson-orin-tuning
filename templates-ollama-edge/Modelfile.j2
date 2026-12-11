@@ -1,0 +1,51 @@
+{# Ollama Modelfile Template for Local GGUFs — {{ model_name }} #}
+
+{# BEGIN: Customize these for your model #}
+FROM {{ gguf_path }}
+{# END: Customization zone #}
+
+{# Default template: ChatML format (Qwen3.5, Qwen2.5, etc.) #}
+{# Change this if your model uses a different chat template #}
+TEMPLATE """{{- if .System }}
+<|im_start|>system
+{{ .System }}<|im_end|>
+{{- end }}
+<|im_start|>user
+{{ .Prompt }}<|im_end|>
+<|im_start|>assistant
+"""
+
+{# Stop tokens for ChatML format #}
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|endoftext|>"
+
+{# === Performance Tuning for Jetson Orin === #}
+
+{# GPU offloading: 99 = all layers on GPU #}
+PARAMETER num_gpu 99
+
+{# Context size: Start conservatively, increase if stable #
+ #   16384 = 16K (safe for 4B Q4_K_M + q4_0 KV cache)
+ #   32768 = 32K (may hit compute buffer limit)
+ #  131072 = 128K (needs Q3_K_M + q4_0 KV cache)
+#}
+PARAMETER num_ctx 16384
+
+{# Batch size for prompt processing (lower = less VRAM, higher = faster) #}
+PARAMETER num_batch 512
+
+{# Generation parameters #}
+PARAMETER temperature 0.7
+PARAMETER top_p 0.9
+
+{# === Usage ===
+ # 1. Edit this file: set gguf_path and model_name
+ # 2. Create the Ollama model:
+ #    ollama create {{ model_name | default("my-model") }} -f Modelfile.j2
+ # 3. Serve with KV cache quantization:
+ #    OLLAMA_KV_CACHE_TYPE=q4_0 ollama serve
+ # 4. Test:
+ #    curl http://localhost:11434/api/generate \
+ #      -d '{"model":"{{ model_name | default("my-model") }}","prompt":"Hello","options":{"num_ctx":16384,"num_gpu":99}}'
+ #}

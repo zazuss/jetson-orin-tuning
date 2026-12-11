@@ -2,11 +2,11 @@
 
 在 Jetson Orin（Nano 8GB / Super / NX / AGX）上做 LLM 推理的**可复现实测**笔记。这里每一个数字都来自 7.3 GiB Orin Nano 上的真实测量，没有一条是从数据手册抄来的，也没有一条是用未经验证的公式推出来的。
 
-> **English**: Measured, reproducible performance notes for LLM inference on Jetson Orin. Every number came from a real measurement on a 7.3 GiB Orin Nano. The point is to stop you from tuning the wrong knob: on an 8 GB Orin, thread counts, batch size, GPU clocks and speculative-decoding depth are **noise**; the things that move the needle are structural — quantization layout, vocabulary size, memory bandwidth, which bound you're actually on, and whether the runtime can quantize its KV cache.
+> **English**: Measured, reproducible performance notes for LLM inference on Jetson Orin. Every number came from a real measurement on a 7.3 GiB Orin Nano. The point is to stop you from tuning the wrong knob: on an 8 GB Orin, thread counts, batch size, GPU clocks and *generic* speculative-decoding depth are **noise**; the things that move the needle are structural — quantization layout, vocabulary size, memory bandwidth, which bound you're actually on, whether the runtime can quantize its KV cache, and **whether your draft model can see the target model's hidden states** (that one is worth 4.1×, see conclusion 8).
 
-这个仓库的目的，是不让你去拧错的旋钮。在 8 GB 的 Orin 上，大家爱调的那些东西——线程数、batch size、GPU 频率、投机解码深度——基本全是**噪声**。真正影响结果的是结构性的东西：量化格式的排布方式、词表大小、内存带宽、你到底卡在算力还是带宽上，以及运行时能不能量化 KV cache。
+这个仓库的目的，是不让你去拧错的旋钮。在 8 GB 的 Orin 上，大家爱调的那些东西——线程数、batch size、GPU 频率、**通用草稿模型**的投机解码深度——基本全是**噪声**。真正影响结果的是结构性的东西：量化格式的排布方式、词表大小、内存带宽、你到底卡在算力还是带宽上、运行时能不能量化 KV cache，以及**你的草稿模型能不能看到目标模型的中间层特征**——这一条值 4.1 倍，见结论 8。
 
-## 七条结论，每条都有实测证据
+## 八条结论，每条都有实测证据
 
 ### 1. 动手之前，先搞清楚你卡在哪个瓶颈
 
@@ -134,6 +134,36 @@ systemd-run --user --scope -p MemoryHigh=6.5G -p MemoryMax=7G \
 
 → [`references/kv-quantization.md`](references/kv-quantization.md)
 
+### 8. 投机解码不是噪声 —— 但只有 `draft-dflash` 那一类才算数
+
+这一条是上面第 1–7 条里那个"投机解码深度是噪声"的反例，也是本仓库目前单项收益最大的一条：**11.3 → 46.04 t/s，4.1 倍**。
+
+区别不在草稿模型大小，在**草稿模型能不能吃到目标模型的中间层特征**：
+
+| | `draft-simple`（拿个通用小模型当草稿） | **`draft-dflash`（官方配套 Dflash2）** |
+|---|---|---|
+| 草稿依据 | 自己的参数独立预测下一个 token | 目标模型第 1/10/22/32/40 层的 hidden state（`ctx_other`） |
+| 本机实测 | 40.7 → 24.2 t/s（**变慢**） | 11.3 → **46.04 t/s** |
+| 机制 | 单流时 GPU 已 94% 占用，草稿从主模型身上抢算力 | 草稿只 5 层，猜的是"这个目标模型会输出什么" |
+
+判据：**草稿模型能否访问目标模型的中间层特征。能，才可能赚；不能，在算力饱和设备上必亏。** ngram 投机属于后一类，实测 32.1 → 32.4，归零。
+
+同一套配置下速度跟着内容类型走（temperature 0，max_tokens 256，关 thinking）：
+
+| 场景 | t/s | 接受率 |
+|---|---|---|
+| JSON 输出 | **71.85** | 74.8% |
+| 数学推理 | **70.25** | 72.4% |
+| 代码生成 | 39.40 | 35.4% |
+| 英文问答 | 29.16 | 23.4% |
+| 中文闲聊 | 19.56 | 11.7% |
+
+**所以报速度必须带场景类型**。单说"这个模型 46 t/s"是误导，同一配置在闲聊场景只有 19.6。
+
+三个真正有效的旋钮，按贡献排序：`--reasoning-budget 0` 关 thinking（+22%，但闲聊会变慢）、`--spec-draft-p-min 0.20`（+8%，**接受率高不等于快**）、主模型换同族更小的 Q4_K_S（+12%，开了投机解码后量化排序整个翻过来）。已经验证无效的：`-fa on`、缩短上下文、KV 换 q8_0、IQ4_XS、更大的草稿量化、`--spec-draft-n-max` 超过 7。
+
+→ [`references/speculative-decoding-dflash.md`](references/speculative-decoding-dflash.md)
+
 ## 参考文件索引
 
 | 文件 | 内容 |
@@ -143,6 +173,18 @@ systemd-run --user --scope -p MemoryHigh=6.5G -p MemoryMax=7G \
 | [`references/emc-bandwidth.md`](references/emc-bandwidth.md) | EMC 2133→3199 MHz 解锁、为什么 `apt upgrade` 做不到、三条独立读数、带宽测量路径、会污染结果的时间测量 bug |
 | [`references/context-scaling.md`](references/context-scaling.md) | 上下文实测扫描、混合注意力与稠密注意力的 KV 算法、prefill 与生成的成本模型、64K 时真正会坏在哪里 |
 | [`references/kv-quantization.md`](references/kv-quantization.md) | KV 字节/token 公式、哪些引擎能量化 KV、llama.cpp 参数、MLC 缺失的证据、`sliding_window_size` 兜底、NvMap/CMA 误诊 |
+| [`references/speculative-decoding-dflash.md`](references/speculative-decoding-dflash.md) | **dflash 投机解码实测 4.1×**：draft-simple 为何必亏、完整启动命令、三个有效旋钮、已证无效参数清单、cgroup OOM 与 `ulimit -l` 陷阱、内容类型×速度表、agent 能力判据 |
+| [`references/decode-throughput-limits.md`](references/decode-throughput-limits.md) | 单流吞吐的物理上限、`MB×t/s` 标定式、CPU-only 与 GPU 对撞实验、大词表 lm_head 隐形税、并发聚合口径 |
+
+### 可复现脚本
+
+| 脚本 | 用途 |
+|---|---|
+| [`scripts/spec-bench-by-content.py`](scripts/spec-bench-by-content.py) | 按内容类型（JSON/数学/代码/英文/闲聊）分别测 decode t/s 与草稿接受率 |
+| [`scripts/agent-tool-probe.py`](scripts/agent-tool-probe.py) | 工具调用探测：schema 合法性、参数正确性、该调不该调、多轮闭环 |
+| [`scripts/agent-loop-probe.py`](scripts/agent-loop-probe.py) | 真实 agent 循环：多步任务能否自己走完、工具报错后能否改路 |
+| [`scripts/nanbeige-launcher.sh`](scripts/nanbeige-launcher.sh) | 上述 46 t/s 配置的一键启动器（up/down/status/bench），用 `systemd-run --user --collect` 绕开 Hermes cgroup 限制 |
+| [`scripts/probe-agent-capability.py`](scripts/probe-agent-capability.py) | 十项分关的 agent 能力总测（tools / closedloop / analysis 三类） |
 
 ## 测试平台
 
