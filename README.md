@@ -20,7 +20,7 @@
 
 在 2B Q4 模型上实测：**GR3D 中位 94%，EMC 中位 43%，CPU 5%，整板 6.9 W** → 算力受限。在这个状态下，没有任何参数有意义。**GPU 占用高本身不是好消息**——GPU 忙而带宽闲，说明 ALU 正在烧周期做一些产不出 token 的工作。
 
-→ [`references/throughput-bottleneck.md`](references/throughput-bottleneck.md)
+→ [`references/decode-throughput-limits.md`](references/decode-throughput-limits.md)
 
 ### 2. 量化**格式**比体积更重要，而且“越小越快”是错的
 
@@ -168,7 +168,7 @@ systemd-run --user --scope -p MemoryHigh=6.5G -p MemoryMax=7G \
 
 | 文件 | 内容 |
 |---|---|
-| [`references/throughput-bottleneck.md`](references/throughput-bottleneck.md) | 瓶颈诊断、那些毫无作用的参数矩阵、量化格式选择、词表税、投机解码、单流与聚合的口径问题 |
+| [`references/decode-throughput-limits.md`](references/decode-throughput-limits.md) | 瓶颈诊断（tegrastats）、CPU-only 与 GPU 对撞实验、无效参数矩阵、量化格式选择、大词表隐形税、单流 50 的等价条件、`MB·t/s` 标定式分架构、投机解码两代对比、单流与聚合口径、官方对标表 |
 | [`references/memory-budget.md`](references/memory-budget.md) | 真实内存与标称内存、`cudaMalloc` 上限、CMA 与 CUDA 的区别、cgroup 关笼子、OOM 前兆、桌面栈开销 |
 | [`references/emc-bandwidth.md`](references/emc-bandwidth.md) | EMC 2133→3199 MHz 解锁、为什么 `apt upgrade` 做不到、三条独立读数、带宽测量路径、会污染结果的时间测量 bug |
 | [`references/context-scaling.md`](references/context-scaling.md) | 上下文实测扫描、混合注意力与稠密注意力的 KV 算法、prefill 与生成的成本模型、64K 时真正会坏在哪里 |
